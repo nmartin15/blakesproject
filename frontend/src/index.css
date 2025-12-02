@@ -1,0 +1,232 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Space+Grotesk:wght@300..700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ========================================
+       LIGHT MODE - Bumble Bee Theme
+       ======================================== */
+    --background: 50 100% 98%;
+    --foreground: 0 0% 5%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 5%;
+    
+    /* Primary: Canary Yellow */
+    --primary: 48 100% 50%;
+    --primary-foreground: 0 0% 5%;
+    
+    /* Secondary */
+    --secondary: 48 30% 96%;
+    --secondary-foreground: 0 0% 20%;
+    
+    /* Muted */
+    --muted: 48 30% 96%;
+    --muted-foreground: 0 0% 45%;
+    
+    /* Accent: Honey Gold */
+    --accent: 38 100% 50%;
+    --accent-foreground: 0 0% 5%;
+    
+    /* Destructive */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    
+    /* Borders */
+    --border: 48 20% 88%;
+    --input: 48 20% 88%;
+    --ring: 48 100% 50%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    /* ========================================
+       DARK MODE - Bumble Bee Theme
+       ======================================== */
+    --background: 0 0% 4%;
+    --foreground: 48 100% 95%;
+    --card: 0 0% 7%;
+    --card-foreground: 48 100% 95%;
+    --popover: 0 0% 7%;
+    --popover-foreground: 48 100% 95%;
+    
+    /* Primary: Canary Yellow (same) */
+    --primary: 48 100% 50%;
+    --primary-foreground: 0 0% 5%;
+    
+    /* Secondary */
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 48 100% 90%;
+    
+    /* Muted */
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 55%;
+    
+    /* Accent: Honey Gold */
+    --accent: 38 100% 50%;
+    --accent-foreground: 0 0% 5%;
+    
+    /* Destructive */
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+    
+    /* Borders */
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 48 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased transition-colors duration-300;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 600;
+  }
+}
+
+@layer utilities {
+  /* Bumble Bee Gradients */
+  .gradient-bee {
+    background: linear-gradient(135deg, hsl(48, 100%, 50%) 0%, hsl(38, 100%, 50%) 100%);
+  }
+  
+  /* Light mode hero */
+  .gradient-hero {
+    background: linear-gradient(135deg, hsl(0, 0%, 8%) 0%, hsl(0, 0%, 15%) 50%, hsl(0, 0%, 8%) 100%);
+  }
+
+  /* Dark mode adjustments */
+  .dark .gradient-hero {
+    background: linear-gradient(135deg, hsl(48, 100%, 50%) 0%, hsl(38, 100%, 45%) 100%);
+  }
+
+  .gradient-card {
+    background: linear-gradient(145deg, hsl(var(--card)) 0%, hsl(var(--secondary)) 100%);
+  }
+
+  .gradient-subtle {
+    background: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--secondary)) 100%);
+  }
+
+  .glass {
+    background: hsla(var(--background), 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(48, 100%, 45%) 0%, hsl(38, 100%, 40%) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .shadow-bee {
+    box-shadow: 0 0 40px -10px hsla(48, 100%, 50%, 0.4);
+  }
+
+  .dark .shadow-bee {
+    box-shadow: 0 0 50px -10px hsla(48, 100%, 50%, 0.3);
+  }
+
+  .shadow-card {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  .dark .shadow-card {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  }
+
+  .shadow-card-hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+  }
+
+  .dark .shadow-card-hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  }
+
+  .border-bee {
+    border: 2px solid hsl(48, 100%, 50%);
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .animate-pulse-bee {
+    animation: pulse-bee 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulse-bee {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  /* Stripe pattern for bee effect */
+  .bee-stripes {
+    background: repeating-linear-gradient(
+      45deg,
+      hsl(48, 100%, 50%),
+      hsl(48, 100%, 50%) 10px,
+      hsl(0, 0%, 8%) 10px,
+      hsl(0, 0%, 8%) 20px
+    );
+  }
+}
+
+/* Custom scrollbar - adapts to theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--secondary));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(48, 100%, 45%);
+}
+
+/* Focus styles with yellow */
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px hsla(48, 100%, 50%, 0.3);
+  border-color: hsl(48, 100%, 50%);
+}
+
+/* Selection color */
+::selection {
+  background: hsl(48, 100%, 50%);
+  color: hsl(0, 0%, 5%);
+}
+
+/* Theme transition */
+* {
+  transition-property: background-color, border-color, color;
+  transition-timing-function: ease-in-out;
+  transition-duration: 150ms;
+}

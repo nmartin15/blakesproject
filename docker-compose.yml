@@ -1,0 +1,124 @@
+# Docker Compose for Blake Recruiting Platform
+# 
+# To set API keys, either:
+# 1. Create a .env file in this directory with your keys
+# 2. Or export them as environment variables before running docker-compose
+#
+# Required keys:
+#   OPENAI_API_KEY=sk-...
+#   SMTP_PASSWORD=your_sendgrid_api_key (if using SendGrid)
+#   FROM_EMAIL=blake@yourdomain.com
+#
+
+services:
+  postgres:
+    image: postgres:14
+    container_name: blake_postgres
+    environment:
+      POSTGRES_USER: blake
+      POSTGRES_PASSWORD: blake_password
+      POSTGRES_DB: blake_recruiting
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blake"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: blake_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: blake_backend
+    environment:
+      DATABASE_URL: postgresql://blake:blake_password@postgres:5432/blake_recruiting
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      # API Keys - REPLACE THESE WITH YOUR ACTUAL KEYS
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-your_openai_key_here}
+      SECRET_KEY: ${SECRET_KEY:-change-this-to-a-random-secret-key}
+      # Email - REPLACE WITH YOUR SMTP CREDENTIALS
+      SMTP_HOST: ${SMTP_HOST:-smtp.sendgrid.net}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-apikey}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-your_sendgrid_api_key}
+      FROM_EMAIL: ${FROM_EMAIL:-blake@example.com}
+      # Optional
+      HUNTER_IO_API_KEY: ${HUNTER_IO_API_KEY:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  celery:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: blake_celery
+    environment:
+      DATABASE_URL: postgresql://blake:blake_password@postgres:5432/blake_recruiting
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      # API Keys - REPLACE THESE WITH YOUR ACTUAL KEYS
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-your_openai_key_here}
+      SECRET_KEY: ${SECRET_KEY:-change-this-to-a-random-secret-key}
+      # Email - REPLACE WITH YOUR SMTP CREDENTIALS
+      SMTP_HOST: ${SMTP_HOST:-smtp.sendgrid.net}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-apikey}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-your_sendgrid_api_key}
+      FROM_EMAIL: ${FROM_EMAIL:-blake@example.com}
+      # Optional
+      HUNTER_IO_API_KEY: ${HUNTER_IO_API_KEY:-}
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A app.celery_app worker --loglevel=info
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: blake_frontend
+    environment:
+      VITE_API_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  redis_data:
+
